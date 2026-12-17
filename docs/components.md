@@ -12,7 +12,7 @@ Uses `getSceneTransform(progress, inStart, inEnd, outStart, outEnd, holdAtEnd)` 
 
 | Beat | Scroll Range | Content | Behavior |
 | :--- | :--- | :--- | :--- |
-| **Beat 1** | `0.00 – 0.22` | `DRIVE THE / DUBAI / NIGHT`, top-right tagline, `FLEET`, `ABOVE` / `LUXURY CAR RENTAL`, `FROM AIRPORT / TO / DRIVER'S SEAT ©`, `Y26` | Visible at initial load; scales up, blurs, and fades out as you scroll past `0.05`. |
+| **Beat 1** | `0.00 – 0.22` | `DRIVE THE / DUBAI / NIGHT`, top-right tagline, `FLEET`, `FROM AIRPORT / TO / DRIVER'S SEAT ©`, `Y26` | Visible at initial load; scales up, blurs, and fades out as you scroll past `0.05`. |
 | **Beat 2** | `0.25 – 0.51` | `THE FLEET` / `FORTY CARS. ONE SKYLINE.` + description | Fades/slides in after Beat 1 exits; exits before Beat 3. |
 | **Beat 3** | `0.53 – 0.76` | `WHITE-GLOVE DISPATCH` / `AT YOUR DOOR IN SIXTY MINUTES.` + description | Tracks the highway chase scene. |
 | **Beat 4** | `0.78 – 1.00` | `YOUR SEAT IS WAITING.` + interactive reservation form | Holds at `1.00`; enables `pointer-events: auto` when opacity `> 0.35`. Includes vehicle, delivery point, pick-up date, and `RESERVE NOW →` confirmation state. |

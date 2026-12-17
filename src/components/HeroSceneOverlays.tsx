@@ -135,23 +135,6 @@ export function HeroSceneOverlays({ progress }: HeroSceneOverlaysProps) {
           </span>
         </div>
 
-        {/* Mid-Right Status Indicators */}
-        <div className="hidden sm:flex absolute right-6 top-[42%] flex-col items-end gap-5 sm:right-10 md:right-14">
-          <div className="flex items-center gap-2">
-            <span className="text-[9px] font-semibold tracking-[0.18em] text-white/80 uppercase">
-              ABOVE
-            </span>
-            <span className="h-1.5 w-1.5 rounded-sm bg-white" />
-          </div>
-          <span className="h-1.5 w-1.5 rounded-full border border-white/60" />
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
-            <span className="text-[9px] font-semibold tracking-[0.18em] text-white/80 uppercase">
-              LUXURY CAR RENTAL
-            </span>
-          </div>
-        </div>
-
         {/* Bottom-Left Stacked Label: FROM AIRPORT / TO / DRIVER'S SEAT © */}
         <div
           className="absolute bottom-6 left-6 sm:bottom-9 sm:left-10 md:left-14"
