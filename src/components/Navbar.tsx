@@ -4,8 +4,8 @@ interface NavbarProps {
 
 const NAV_ITEMS: { label: string; target: number | string }[] = [
   { label: 'ABOUT', target: 0.34 },
-  { label: 'FLEET', target: 'section-2' },
-  { label: 'PROCESS', target: 0.6 },
+  { label: 'FLEET', target: 'section-3' },
+  { label: 'PROCESS', target: 'section-2' },
 ]
 
 export function Navbar({ onNavigate }: NavbarProps) {

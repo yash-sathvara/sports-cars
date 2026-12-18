@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { FleetShowcaseSection } from './components/FleetShowcaseSection'
 import { HeroSceneOverlays } from './components/HeroSceneOverlays'
 import { Navbar } from './components/Navbar'
 import { ShowroomSection } from './components/ShowroomSection'
@@ -89,6 +90,9 @@ export function App() {
 
       {/* Section 2: Scroll-Pinned Showroom Lineup & Typewriter Statement */}
       <ShowroomSection />
+
+      {/* Section 3: Split-Screen Scroll-Driven Fleet Showcase */}
+      <FleetShowcaseSection />
     </main>
   )
 }
