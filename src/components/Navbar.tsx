@@ -1,21 +1,21 @@
 interface NavbarProps {
-  onNavigateProgress?: (targetProgress: number) => void
+  onNavigate?: (target: number | string) => void
 }
 
-const NAV_ITEMS = [
-  { label: 'ABOUT', targetProgress: 0.34 },
-  { label: 'FLEET', targetProgress: 0.6 },
-  { label: 'PROCESS', targetProgress: 0.85 },
+const NAV_ITEMS: { label: string; target: number | string }[] = [
+  { label: 'ABOUT', target: 0.34 },
+  { label: 'FLEET', target: 'section-2' },
+  { label: 'PROCESS', target: 0.6 },
 ]
 
-export function Navbar({ onNavigateProgress }: NavbarProps) {
+export function Navbar({ onNavigate }: NavbarProps) {
   return (
     <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
       <div className="mx-auto flex items-center justify-between px-6 py-5 sm:px-10 md:px-14">
         {/* Brand Wordmark */}
         <button
           type="button"
-          onClick={() => onNavigateProgress?.(0)}
+          onClick={() => onNavigate?.(0)}
           className="pointer-events-auto group flex items-start gap-0.5 text-left focus:outline-none cursor-pointer"
         >
           <span className="font-display text-sm sm:text-base font-extrabold tracking-[0.04em] text-white uppercase">
@@ -33,7 +33,7 @@ export function Navbar({ onNavigateProgress }: NavbarProps) {
               <li key={item.label}>
                 <button
                   type="button"
-                  onClick={() => onNavigateProgress?.(item.targetProgress)}
+                  onClick={() => onNavigate?.(item.target)}
                   className="text-[10px] font-semibold tracking-[0.16em] text-white/80 uppercase transition-colors hover:text-white cursor-pointer"
                 >
                   {item.label}
@@ -44,7 +44,7 @@ export function Navbar({ onNavigateProgress }: NavbarProps) {
 
           <button
             type="button"
-            onClick={() => onNavigateProgress?.(0.95)}
+            onClick={() => onNavigate?.(0.95)}
             className="inline-flex items-center gap-1.5 border-b border-white/60 pb-0.5 text-[10px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:border-orange-400 hover:text-orange-300 cursor-pointer"
           >
             <span>CONTACT</span>

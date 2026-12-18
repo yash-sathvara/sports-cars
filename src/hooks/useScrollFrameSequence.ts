@@ -4,6 +4,8 @@ interface UseScrollFrameSequenceOptions {
   containerRef: React.RefObject<HTMLElement | null>
   totalFrames: number
   getFramePath: (index: number) => string
+  /** Scroll progress (0..1) at which the final video frame is reached. Defaults to 1. */
+  endProgress?: number
 }
 
 interface UseScrollFrameSequenceResult {
@@ -20,6 +22,7 @@ export function useScrollFrameSequence({
   containerRef,
   totalFrames,
   getFramePath,
+  endProgress = 1,
 }: UseScrollFrameSequenceOptions): UseScrollFrameSequenceResult {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const imagesRef = useRef<(HTMLImageElement | null)[]>([])
@@ -149,8 +152,10 @@ export function useScrollFrameSequence({
       }
 
       if (totalFrames > 0) {
+        const frameProgress =
+          endProgress > 0 ? clamp(p / endProgress, 0, 1) : 1
         const frameIdx = clamp(
-          Math.round(p * (totalFrames - 1)),
+          Math.round(frameProgress * (totalFrames - 1)),
           0,
           totalFrames - 1,
         )
@@ -172,7 +177,7 @@ export function useScrollFrameSequence({
       window.cancelAnimationFrame(rafId)
       window.removeEventListener('resize', onResize)
     }
-  }, [containerRef, totalFrames])
+  }, [containerRef, totalFrames, endProgress])
 
   return { canvasRef, progress, loadProgress, isReady }
 }

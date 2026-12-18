@@ -43,7 +43,7 @@ export function TelemetryHUD({ progress }: TelemetryHUDProps) {
 
   return (
     <div
-      className="pointer-events-none fixed bottom-6 left-6 z-30 transition-opacity duration-200 sm:bottom-9 sm:left-10 md:left-14"
+      className="pointer-events-none absolute bottom-6 left-6 z-30 transition-opacity duration-200 sm:bottom-9 sm:left-10 md:left-14"
       style={{ opacity: hudOpacity }}
     >
       <div className="flex flex-col gap-1">

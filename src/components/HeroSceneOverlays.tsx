@@ -88,7 +88,7 @@ export function HeroSceneOverlays({ progress }: HeroSceneOverlaysProps) {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
       {/* Beat 1: Reference Initial View (DRIVE THE / DUBAI / NIGHT + peripheral metadata) */}
       <section
         aria-hidden={beat1.opacity < 0.05}

@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { HeroSceneOverlays } from './components/HeroSceneOverlays'
 import { Navbar } from './components/Navbar'
+import { ShowroomSection } from './components/ShowroomSection'
 import { TelemetryHUD } from './components/TelemetryHUD'
 import {
   SECTION_1_FRAME_PATH,
@@ -17,17 +18,21 @@ export function App() {
     getFramePath: SECTION_1_FRAME_PATH,
   })
 
-  const scrollToProgress = (targetProgress: number) => {
+  const handleNavigate = (target: number | string) => {
+    if (typeof target === 'string') {
+      document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' })
+      return
+    }
     const container = scrollContainerRef.current
     if (!container) return
     const scrollable = container.offsetHeight - window.innerHeight
-    const targetY = container.offsetTop + scrollable * targetProgress
+    const targetY = container.offsetTop + scrollable * target
     window.scrollTo({ top: targetY, behavior: 'smooth' })
   }
 
   return (
     <main className="relative bg-[#050507] text-white selection:bg-orange-500 selection:text-white">
-      {/* Preloader Overlay while WebP frames buffer */}
+      {/* Preloader Overlay while Section 1 WebP frames buffer */}
       <div
         className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050507] transition-opacity duration-700 ${
           isReady ? 'pointer-events-none opacity-0' : 'opacity-100'
@@ -48,10 +53,15 @@ export function App() {
       </div>
 
       {/* Persistent Top Header */}
-      <Navbar onNavigateProgress={scrollToProgress} />
+      <Navbar onNavigate={handleNavigate} />
 
-      {/* Scroll-Pinned Canvas Section (550vh scroll track) */}
-      <div ref={scrollContainerRef} className="relative h-[550vh] w-full">
+      {/* Section 1: Scroll-Pinned Dubai Night Canvas (550vh scroll track) */}
+      <section
+        id="section-1"
+        ref={scrollContainerRef}
+        className="relative h-[550vh] w-full"
+        aria-label="Dubai night hypercar scroll animation"
+      >
         <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]">
           <canvas
             ref={canvasRef}
@@ -70,14 +80,15 @@ export function App() {
           <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-black/70 via-black/25 to-transparent sm:w-2/3" />
           <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/65 to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/75 to-transparent" />
+
+          {/* Section 1 Overlays & Telemetry HUD scoped to sticky viewport */}
+          <HeroSceneOverlays progress={progress} />
+          <TelemetryHUD progress={progress} />
         </div>
-      </div>
+      </section>
 
-      {/* Scroll-Synchronized Editorial Typography & Interactive Booking Bar */}
-      <HeroSceneOverlays progress={progress} />
-
-      {/* Persistent Telemetry Counter & Scroll Indicator */}
-      <TelemetryHUD progress={progress} />
+      {/* Section 2: Scroll-Pinned Showroom Lineup & Typewriter Statement */}
+      <ShowroomSection />
     </main>
   )
 }
