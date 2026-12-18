@@ -6,6 +6,15 @@ interface UseScrollFrameSequenceOptions {
   getFramePath: (index: number) => string
   /** Scroll progress (0..1) at which the final video frame is reached. Defaults to 1. */
   endProgress?: number
+  /** Enable transparent canvas backing store (needed for cutout/burn effects). */
+  alpha?: boolean
+  /** Optional custom draw callback (receives ctx, canvas, image, smoothed progress). */
+  onDrawFrame?: (
+    ctx: CanvasRenderingContext2D,
+    canvas: HTMLCanvasElement,
+    img: HTMLImageElement,
+    progress: number,
+  ) => void
 }
 
 interface UseScrollFrameSequenceResult {
@@ -23,13 +32,21 @@ export function useScrollFrameSequence({
   totalFrames,
   getFramePath,
   endProgress = 1,
+  alpha = false,
+  onDrawFrame,
 }: UseScrollFrameSequenceOptions): UseScrollFrameSequenceResult {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const imagesRef = useRef<(HTMLImageElement | null)[]>([])
   const smoothedProgressRef = useRef(0)
   const lastDrawnFrameRef = useRef(-1)
+  const lastDrawnProgressRef = useRef(-1)
   const lastReportedProgressRef = useRef(-1)
   const needsResizeRef = useRef(true)
+  const onDrawFrameRef = useRef(onDrawFrame)
+
+  useEffect(() => {
+    onDrawFrameRef.current = onDrawFrame
+  }, [onDrawFrame])
 
   const [progress, setProgress] = useState(0)
   const [loadProgress, setLoadProgress] = useState(0)
@@ -77,7 +94,7 @@ export function useScrollFrameSequence({
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d', { alpha: false })
+    const ctx = canvas.getContext('2d', { alpha })
     if (!ctx) return
 
     const syncCanvasSize = () => {
@@ -159,11 +176,21 @@ export function useScrollFrameSequence({
           0,
           totalFrames - 1,
         )
-        if (frameIdx !== lastDrawnFrameRef.current) {
+        const customDraw = onDrawFrameRef.current
+        const progressChanged =
+          customDraw !== undefined &&
+          Math.abs(p - lastDrawnProgressRef.current) > 0.0005
+
+        if (frameIdx !== lastDrawnFrameRef.current || progressChanged) {
           const img = imagesRef.current[frameIdx]
           if (img && img.complete && img.naturalWidth > 0) {
-            drawCoverImage(img)
+            if (customDraw) {
+              customDraw(ctx, canvas, img, p)
+            } else {
+              drawCoverImage(img)
+            }
             lastDrawnFrameRef.current = frameIdx
+            lastDrawnProgressRef.current = p
           }
         }
       }
@@ -177,7 +204,7 @@ export function useScrollFrameSequence({
       window.cancelAnimationFrame(rafId)
       window.removeEventListener('resize', onResize)
     }
-  }, [containerRef, totalFrames, endProgress])
+  }, [containerRef, totalFrames, endProgress, alpha])
 
   return { canvasRef, progress, loadProgress, isReady }
 }

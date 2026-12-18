@@ -1,9 +1,10 @@
-import { useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import {
   SECTION_2_FRAME_PATH,
   SECTION_2_TOTAL_FRAMES,
 } from '../constants/frames'
 import { useScrollFrameSequence } from '../hooks/useScrollFrameSequence'
+import { createBurnRenderer, type BurnRenderer } from '../utils/burnEffect'
 
 const SHOWROOM_STATEMENT = "We don't\nrent cars.\nWe hand you\nthe city."
 
@@ -11,13 +12,33 @@ const clamp01 = (v: number): number => Math.min(1, Math.max(0, v))
 
 export function ShowroomSection() {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const burnRendererRef = useRef<BurnRenderer | null>(null)
 
-  // Play all 124 frames from 0% -> 58% scroll, holding the last frame for the burn-out
+  const handleDrawFrame = useCallback(
+    (
+      ctx: CanvasRenderingContext2D,
+      canvas: HTMLCanvasElement,
+      img: HTMLImageElement,
+      p: number,
+    ) => {
+      if (!burnRendererRef.current) {
+        burnRendererRef.current = createBurnRenderer()
+      }
+      // Burn-through holes open between 56% -> 84% scroll, after the last frame finishes
+      const burnT = clamp01((p - 0.56) / 0.28)
+      burnRendererRef.current.draw(ctx, canvas, img, burnT)
+    },
+    [],
+  )
+
+  // Play all 124 frames from 0% -> 56% scroll, then burn away the final frame
   const { canvasRef, progress } = useScrollFrameSequence({
     containerRef,
     totalFrames: SECTION_2_TOTAL_FRAMES,
     getFramePath: SECTION_2_FRAME_PATH,
-    endProgress: 0.58,
+    endProgress: 0.56,
+    alpha: true,
+    onDrawFrame: handleDrawFrame,
   })
 
   // Top-left eyebrow "STEP INTO THE SHOWROOM" visible at entry, fades out by 38%
@@ -26,31 +47,13 @@ export function ShowroomSection() {
   // Bottom-right subtle fleet lineup tag fades out before the burn
   const lineupOpacity = clamp01(1 - (progress - 0.3) / 0.2)
 
-  // Burn-out effect AFTER the last frame finishes (58% -> 78%)
-  const burnT = clamp01((progress - 0.58) / 0.2)
-  const burnPeak = Math.sin(burnT * Math.PI) // 0 -> 1 -> 0 flare curve
-
-  const burnBlur = burnT * 26
-  const burnScale = 1 + burnT * 0.08
-  const burnBrightness = Math.max(0.05, 1 + burnPeak * 1.4 - burnT * 0.95)
-  const burnContrast = 1 + burnT * 1.8
-  const burnSaturate = 1 + burnPeak * 2.2
-  const canvasOpacity = clamp01(1 - (progress - 0.68) / 0.1)
-
-  // Fiery optical film-burn flare layered above the darkening canvas
-  const emberGlowOpacity = burnPeak * 0.95
-
-  // Dark obsidian scrim settles in only after the burn peak (66% -> 78%)
-  const blackoutOpacity = clamp01((progress - 0.66) / 0.12) * 0.97
-
-  // Typewriter statement appears right after the burn clears (76% -> 96%)
-  const typeProgress = clamp01((progress - 0.76) / 0.2)
+  // Typewriter statement sits UNDER the canvas (z-10) so burning holes reveal it
+  const showStatement = progress > 0.58
+  const statementOpacity = clamp01((progress - 0.58) / 0.08)
+  const typeProgress = clamp01((progress - 0.6) / 0.28)
   const visibleChars = Math.round(typeProgress * SHOWROOM_STATEMENT.length)
   const typedText = SHOWROOM_STATEMENT.slice(0, visibleChars)
   const lines = typedText.split('\n')
-
-  const showStatement = progress > 0.75
-  const statementOpacity = clamp01((progress - 0.75) / 0.06)
   const isTypingComplete = visibleChars >= SHOWROOM_STATEMENT.length
 
   return (
@@ -61,65 +64,10 @@ export function ShowroomSection() {
       aria-label="Vintale showroom showcase"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]">
-        <canvas
-          ref={canvasRef}
-          className="block h-full w-full will-change-[filter,transform,opacity]"
-          style={{
-            opacity: canvasOpacity,
-            transform:
-              burnT > 0.01 ? `scale(${burnScale.toFixed(3)})` : 'none',
-            filter:
-              burnT > 0.01
-                ? `blur(${burnBlur.toFixed(1)}px) brightness(${burnBrightness.toFixed(2)}) contrast(${burnContrast.toFixed(2)}) saturate(${burnSaturate.toFixed(2)})`
-                : 'none',
-          }}
-          aria-label="Luxury showroom lineup scroll animation"
-        />
-
-        {/* Top & bottom edge gradients for seamless integration */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#050507]/85 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#050507]/90 to-transparent" />
-
-        {/* Dark obsidian scrim after burn peak */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-[#050507]"
-          style={{ opacity: blackoutOpacity }}
-        />
-
-        {/* High-intensity optical film-burn flare (above scrim so it is clearly visible) */}
-        <div
-          className="pointer-events-none absolute inset-0 mix-blend-screen"
-          style={{
-            opacity: emberGlowOpacity,
-            background:
-              'radial-gradient(circle at 50% 50%, rgba(255, 220, 150, 0.95) 0%, rgba(255, 105, 20, 0.85) 28%, rgba(185, 28, 28, 0.45) 55%, rgba(5, 5, 7, 0) 78%)',
-          }}
-        />
-
-        {/* Top-left eyebrow: STEP INTO THE SHOWROOM */}
-        <div
-          className="pointer-events-none absolute top-16 left-6 z-20 sm:top-20 sm:left-10 md:left-14"
-          style={{ opacity: showroomLabelOpacity }}
-        >
-          <span className="text-[10px] font-semibold tracking-[0.2em] text-white/80 uppercase">
-            STEP INTO THE SHOWROOM
-          </span>
-        </div>
-
-        {/* Bottom-right subtle lineup label */}
-        <div
-          className="pointer-events-none absolute right-6 bottom-6 z-20 text-right sm:right-10 sm:bottom-9 md:right-14"
-          style={{ opacity: lineupOpacity }}
-        >
-          <span className="font-mono text-[10px] tracking-[0.22em] text-white/55 uppercase">
-            G63 • CHIRON • DEFENDER
-          </span>
-        </div>
-
-        {/* Centered Typewriter Statement after burn effect */}
+        {/* Layer 1 (underneath): Typewriter Statement revealed through the burn holes */}
         {showStatement && (
           <div
-            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-6"
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-6"
             style={{ opacity: statementOpacity }}
           >
             <div className="max-w-2xl text-center">
@@ -144,6 +92,37 @@ export function ShowroomSection() {
             </div>
           </div>
         )}
+
+        {/* Layer 2 (above text): Showroom Canvas with organic burn-through holes */}
+        <canvas
+          ref={canvasRef}
+          className="relative z-20 block h-full w-full"
+          aria-label="Luxury showroom lineup scroll animation"
+        />
+
+        {/* Top & bottom edge gradients */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-32 bg-gradient-to-b from-[#050507]/85 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-36 bg-gradient-to-t from-[#050507]/90 to-transparent" />
+
+        {/* Top-left eyebrow: STEP INTO THE SHOWROOM */}
+        <div
+          className="pointer-events-none absolute top-16 left-6 z-30 sm:top-20 sm:left-10 md:left-14"
+          style={{ opacity: showroomLabelOpacity }}
+        >
+          <span className="text-[10px] font-semibold tracking-[0.2em] text-white/80 uppercase">
+            STEP INTO THE SHOWROOM
+          </span>
+        </div>
+
+        {/* Bottom-right subtle lineup label */}
+        <div
+          className="pointer-events-none absolute right-6 bottom-6 z-30 text-right sm:right-10 sm:bottom-9 md:right-14"
+          style={{ opacity: lineupOpacity }}
+        >
+          <span className="font-mono text-[10px] tracking-[0.22em] text-white/55 uppercase">
+            G63 • CHIRON • DEFENDER
+          </span>
+        </div>
 
         {/* Bottom-left subtle scroll continuation cue */}
         {showStatement && (
